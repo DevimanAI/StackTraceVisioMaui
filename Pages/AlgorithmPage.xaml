@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:components="clr-namespace:StackTraceVisioMaui.Components"
+             xmlns:converters="clr-namespace:StackTraceVisioMaui.Converters"
+             x:Class="StackTraceVisioMaui.Pages.AlgorithmPage"
+             BackgroundColor="{StaticResource AppBg}">
+
+    <!--<ContentPage.KeyboardAccelerators>
+        <KeyboardAccelerator Key="Space" Command="{Binding PlayToggleCommand}" />
+        <KeyboardAccelerator Key="Left" Command="{Binding StepBackwardCommand}" />
+        <KeyboardAccelerator Key="Right" Command="{Binding StepForwardCommand}" />
+    </ContentPage.KeyboardAccelerators>-->
+
+    <ContentPage.Resources>
+    </ContentPage.Resources>
+
+
+    <Grid RowDefinitions="*, 120" ColumnDefinitions="*, 350" Padding="20" ColumnSpacing="20" RowSpacing="20">
+        
+        <!-- Visualizer Area -->
+        <Grid Grid.Row="0" Grid.Column="0">
+            <Frame BackgroundColor="{StaticResource PanelBg}" 
+                   BorderColor="{StaticResource BorderColor}"
+                   Padding="0" CornerRadius="12">
+                <components:VisualizerView CurrentStep="{Binding CurrentStep}" VerticalOptions="FillAndExpand"/>
+            </Frame>
+
+            <!-- Floating Description Note -->
+            <VerticalStackLayout VerticalOptions="Start" HorizontalOptions="End" Margin="20" WidthRequest="280">
+                <Frame BackgroundColor="{StaticResource Accent}" 
+                       Padding="10,5" 
+                       CornerRadius="8" 
+                       HasShadow="True"
+                       BorderColor="Transparent">
+                    <Frame.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleDescriptionCommand}"/>
+                    </Frame.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                        <Label Text="توضیح الگوریتم" 
+                               TextColor="White" 
+                               VerticalOptions="Center"
+                               FontAttributes="Bold"/>
+                        <Label Text="ℹ️" VerticalOptions="Center"/>
+                    </HorizontalStackLayout>
+                </Frame>
+
+                <Frame BackgroundColor="{StaticResource PanelBg}" 
+                       BorderColor="{StaticResource Accent}"
+                       Padding="15" 
+                       Margin="0,5,0,0"
+                       CornerRadius="12" 
+                       HasShadow="True"
+                       IsVisible="{Binding IsDescriptionVisible}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{Binding Algorithm.Name}" 
+                               TextColor="{StaticResource Accent}" 
+                               FontAttributes="Bold" 
+                               FontSize="16"
+                               HorizontalOptions="End"/>
+                        <Label Text="{Binding Algorithm.Description}" 
+                               TextColor="{StaticResource TextMain}" 
+                               FontSize="14"
+                               LineBreakMode="WordWrap"
+                               HorizontalOptions="End"
+                               HorizontalTextAlignment="End"/>
+                        <BoxView HeightRequest="1" Color="{StaticResource BorderColor}"/>
+                        <HorizontalStackLayout HorizontalOptions="End" Spacing="5">
+                            <Label Text="{Binding Algorithm.Complexity}" 
+                                   TextColor="{StaticResource TextMuted}" 
+                                   FontSize="12" 
+                                   FontFamily="monospace"/>
+                            <Label Text="پیچیدگی زمان:" 
+                                   TextColor="{StaticResource TextMuted}" 
+                                   FontSize="12"/>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Frame>
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Code Panel -->
+        <Frame Grid.Row="0" Grid.RowSpan="2" Grid.Column="1"
+               BackgroundColor="{StaticResource PanelBg}"
+               BorderColor="{StaticResource BorderColor}"
+               Padding="10" CornerRadius="12">
+            <Grid RowDefinitions="Auto, *, Auto, 200">
+                <Label Text="Source Code" FontAttributes="Bold" TextColor="{StaticResource TextMuted}" Margin="0,0,0,10"/>
+                
+                <CollectionView Grid.Row="1" ItemsSource="{Binding CodeLines}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid BackgroundColor="{Binding IsHighlighted, Converter={StaticResource LineHighlightConverter}}">
+                                <HorizontalStackLayout Spacing="10" Padding="5,2">
+                                    <Label Text="{Binding Number}" 
+                                           TextColor="{StaticResource TextMuted}" 
+                                           FontSize="12" 
+                                           WidthRequest="25"
+                                           FontFamily="monospace"/>
+                                    <Label Text="{Binding Content}" 
+                                           TextColor="{StaticResource TextMain}" 
+                                           FontSize="12" 
+                                           FontFamily="monospace"/>
+                                </HorizontalStackLayout>
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                
+                <!-- Data Trace Table -->
+                <BoxView Grid.Row="2" HeightRequest="1" BackgroundColor="{StaticResource BorderColor}" Margin="0,10"/>
+                <VerticalStackLayout Grid.Row="3" Spacing="5" Padding="5">
+                    <Label Text="Variable Trace" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextMuted}" Margin="0,0,0,5"/>
+                    <CollectionView ItemsSource="{Binding CurrentStep.Variables}">
+                        <CollectionView.Header>
+                            <Grid ColumnDefinitions="*, *" Padding="5">
+                                <Label Grid.Column="0" Text="Variable" TextColor="{StaticResource TextMuted}" FontSize="12"/>
+                                <Label Grid.Column="1" Text="Value" TextColor="{StaticResource TextMuted}" FontSize="12"/>
+                            </Grid>
+                        </CollectionView.Header>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*, *" Padding="5">
+                                    <Label Grid.Column="0" Text="{Binding Key}" TextColor="{StaticResource Accent}" FontSize="12" FontFamily="monospace"/>
+                                    <Label Grid.Column="1" Text="{Binding Value}" TextColor="{StaticResource TextMain}" FontSize="12" FontFamily="monospace"/>
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Grid>
+        </Frame>
+
+        <!-- Controls and Stats -->
+        <Grid Grid.Row="1" Grid.Column="0" RowDefinitions="Auto, *" RowSpacing="10" ColumnDefinitions="Auto, *" ColumnSpacing="20">
+            <!-- Input Area -->
+            <HorizontalStackLayout Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Spacing="10" VerticalOptions="Center">
+                <Label Text="Custom Input:" VerticalOptions="Center" TextColor="{StaticResource TextMuted}" FontSize="12"/>
+                <Entry Text="{Binding CustomInput}" 
+                       Placeholder="e.g. 10,20,5,30" 
+                       WidthRequest="300"
+                       TextColor="{StaticResource TextMain}"
+                       BackgroundColor="#1AFFFFFF"
+                       FontSize="13"/>
+                <Button Text="Run" Command="{Binding RunCommand}" 
+                        BackgroundColor="{StaticResource Accent}" 
+                        TextColor="White" CornerRadius="8"
+                        Padding="15,0" HeightRequest="36"/>
+            </HorizontalStackLayout>
+
+            <components:ControlPanel Grid.Row="1" Grid.Column="0" HorizontalOptions="Start">
+                <!-- We can't easily add KeyboardAccelerators here if it's a separate component without passing them through,
+                     so I'll add them to the page itself or the buttons inside the ControlPanel if I edit it. 
+                     For now, I'll add them to 'dummy' buttons in the page for convenience. -->
+            </components:ControlPanel>
+            
+            <Frame Grid.Row="1" Grid.Column="1" 
+                   BackgroundColor="{StaticResource PanelBg}"
+                   BorderColor="{StaticResource BorderColor}"
+                   Padding="15" CornerRadius="12">
+                <VerticalStackLayout>
+                    <Label Text="{Binding CurrentStep.Description}" 
+                           TextColor="{StaticResource TextMain}"
+                           FontSize="14" FontAttributes="Bold"/>
+                    <Label Text="{Binding Algorithm.Complexity, StringFormat='Complexity: {0}'}" 
+                           TextColor="{StaticResource Accent}"
+                           FontSize="12"/>
+                </VerticalStackLayout>
+            </Frame>
+
+        </Grid>
+
+
+    </Grid>
+</ContentPage>
